@@ -2,10 +2,14 @@
 #   Example of implementation of robust loss functions for regression in XGBoost
 #--------------------------------------------------------------------------------------------------
 
+library(xgboost)
+library(RobStatTM) 
+
 # Number of training and test samples, and number of predictors
 n_train <- 100
 n_test <- 100
 p <- 10
+delta <- 0.5  # Tuning parameter for robust scale estimation
 
 # Define the function g for generating the response variable
 g <- function(x) {
@@ -66,3 +70,4 @@ rmse_mmxg <- sqrt(mean((y_test - mm.predictions)^2))
 # Summarize the results in a comparison table
 table_rmse <- data.frame(Method = c("M-XGBoost", "S-XGBoost", "Tau^2-XGBoost", "MM-XGBoost"),
                          RMSE = c(rmse_mxg, rmse_sxg, rmse_tauxg, rmse_mmxg))
+table_rmse
