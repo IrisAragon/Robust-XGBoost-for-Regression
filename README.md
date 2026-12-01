@@ -11,11 +11,11 @@ The loss functions are derived from robust regression estimators (M, S, τ² and
 | `libraries.R` | the R packages that are used |
 | `robust_loss_functions.R` | ρ-, ψ- and ψ'-functions (Huber, Tukey's bisquare), tuning constants, and the robust losses `m_loss_huber()`, `s_loss_tukey()`, `tau_loss_tukey()` and `mm_loss_tukey()` |
 | `simulation_functions.R` | data generation (regression functions g1–g3, correlation structures S1–S3, contamination), one replication (`simulate_data()`), M replications (`run_simulation()`) and the result tables |
-| `simulation_runs.R` | the simulations of the paper |
+| `simulation_runs.R` | the main simulations of the paper |
 
 ## Using the robust losses
 
-Each loss function returns a custom objective that can be passed to `xgb.train`:
+Each custom loss function can be passed to `xgb.train` in the parameter `objective`:
 
 ```r
 source("libraries.R")
@@ -49,7 +49,7 @@ The script contains two parts:
    - setting 2: g3, S2, p = 100, 20% contamination.
 2. **All settings** (M = 500 replications): g1, g2, g3 × S1, S2, S3 × 5%, 20% contamination × p = 10, 100.
 
-Each setting is run under four contamination types: clean, vertical outliers, good leverage points and bad leverage points. The script compares eight methods: SBoost, RRBoost, XGBoost with squared error and pseudo-Huber loss, M-XGBoost, S-XGBoost, τ²-XGBoost and MM-XGBoost. The output is the mean (SE) of the test RMSE and the mean runtime per method and contamination type.
+Each setting is run under four contamination types: clean, vertical outliers, good leverage points and bad leverage points. The script compares eight methods: SBoost, RRBoost, XGBoost with squared error and pseudo-Huber loss, M-XGBoost, S-XGBoost, τ²-XGBoost and MM-XGBoost. The output is the mean (SE) of the test RMSE and the mean runtime (in seconds) per method and contamination type.
 
 **Reproducibility.** Replication *i* is generated after `set.seed(2026 + i)`. The results are therefore identical to those in the paper (which were computed in parallel on a computer cluster), except for the runtimes. A subset of replications gives exactly the same values as the corresponding replications of the full run. For example, `sims = 1:5` in `run_simulation()` gives replications 1–5.
 
