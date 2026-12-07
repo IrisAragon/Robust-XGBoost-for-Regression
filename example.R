@@ -34,6 +34,14 @@ initial_median_test  <- rep(median(y_train), nrow(X_test))
 # Hyperparameters for the tree ensemble
 pars <- list(tree_method = "exact", max_depth = 1)
 
+# XGB Quadratic
+xgb.quad.model <- xgb.train(data = dtrain, objective = "reg:squarederror", params = pars, nrounds = 100)
+xgb.quad.predictions <- predict(xgb.quad.model, X_test, base_margin = initial_median_test)  
+
+# XGB Pseudo-Huber
+xgb.ph.model <- xgb.train(data = dtrain, objective = "reg:pseudohuber", params = pars, nrounds = 100)
+xgb.ph.predictions <- predict(xgb.ph.model, X_test, base_margin = initial_median_test)
+
 # M-XGBoost 
 scale.mad <- mad(y_train)
 mxg.model <- xgb.train(data = dtrain, objective = m_loss_huber(scale = scale.mad, b = 1.345), params = pars, nrounds = 100)
@@ -62,12 +70,14 @@ mmxg.model <- xgb.train(data = dtrain2, objective = mm_loss_tukey(scale = scale.
 mm.predictions <- predict(mmxg.model, X_test, base_margin = predict(sxg.stage1, X_test, base_margin = initial_median_test))
 
 # Compute RMSE for each robust XGBoost variant
+rmse_xgb.quad <- sqrt(mean((y_test - xgb.quad.predictions)^2))
+rmse_xgb.ph <- sqrt(mean((y_test - xgb.ph.predictions)^2))
 rmse_mxg <- sqrt(mean((y_test - mxg.predictions)^2))
 rmse_sxg <- sqrt(mean((y_test - sxg.predictions)^2))
 rmse_tauxg <- sqrt(mean((y_test - tauxg.predictions)^2))
 rmse_mmxg <- sqrt(mean((y_test - mm.predictions)^2))
 
 # Summarize the results in a comparison table
-table_rmse <- data.frame(Method = c("M-XGBoost", "S-XGBoost", "Tau^2-XGBoost", "MM-XGBoost"),
-                         RMSE = c(rmse_mxg, rmse_sxg, rmse_tauxg, rmse_mmxg))
+table_rmse <- data.frame(Method = c("XGB Quadratic", "XGB Pseudo-Huber", "M-XGBoost", "S-XGBoost", "Tau^2-XGBoost", "MM-XGBoost"),
+                         RMSE = c(rmse_xgb.quad, rmse_xgb.ph, rmse_mxg, rmse_sxg, rmse_tauxg, rmse_mmxg))
 table_rmse
