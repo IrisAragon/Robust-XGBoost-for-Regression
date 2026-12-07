@@ -42,7 +42,7 @@ kappa.tuk <- kappa_tukey(c.tuk)
 #----------------------------------------------------------------
 #   Setting 1: g2, S3, p = 10, 5% contamination
 #----------------------------------------------------------------
-run_setting1 <- run_simulation(M = 2, seed = seed,
+run_setting1 <- run_simulation(M = 1000, seed = seed,
                                n_train = 700, n_val = 500, n_test = 300, p = 10, d = 1,
                                g_function = "g2", structure = "S3", cont_rate = 0.05, error_type = error_types,
                                b.m.hub = b.m.hub, c.m.tuk = c.m.tuk, delta = delta, c.tuk = c.tuk, kappa.tuk = kappa.tuk,
