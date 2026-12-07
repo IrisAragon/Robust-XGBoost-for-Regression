@@ -34,11 +34,11 @@ initial_median_test  <- rep(median(y_train), nrow(X_test))
 # Hyperparameters for the tree ensemble
 pars <- list(tree_method = "exact", max_depth = 1)
 
-# XGB Quadratic
+# XGB Quadratic (built-in, default, loss function)
 xgb.quad.model <- xgb.train(data = dtrain, objective = "reg:squarederror", params = pars, nrounds = 100)
 xgb.quad.predictions <- predict(xgb.quad.model, X_test, base_margin = initial_median_test)  
 
-# XGB Pseudo-Huber
+# XGB Pseudo-Huber (built-in loss function)
 xgb.ph.model <- xgb.train(data = dtrain, objective = "reg:pseudohuber", params = pars, nrounds = 100)
 xgb.ph.predictions <- predict(xgb.ph.model, X_test, base_margin = initial_median_test)
 
