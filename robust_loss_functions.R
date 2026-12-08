@@ -10,6 +10,9 @@
 #        mm_loss_tukey()  : stage 2 of MM-XGBoost (Tukey loss, scale fixed from stage 1)
 #      Each returns a function(preds, dtrain) that can be passed as `objective` to xgb.train().
 #
+#   Default tuning constants: 50% breakdown point of the M-scale (delta = 0.5, c = c_tukey(0.5) = 1.548)
+#   and 95% efficiency under Gaussian errors (Huber b = 1.345, Tukey c = 4.685).
+#
 #   Uses RobStatTM (scaleM, lmrobdet.control).
 #=====================================================================================================
 
@@ -78,7 +81,7 @@ kappa_tukey <- function(c) {
 #-----------------------------------------------------------------
 
 #--- 3.1 M-XGBoost: Huber loss with a fixed scale (MAD of y) and tuning constant b ---
-m_loss_huber <- function(scale, b){
+m_loss_huber <- function(scale, b = 1.345){
   function(preds, dtrain) {
     labels <- getinfo(dtrain, "label")
     errors <- labels - preds
@@ -93,7 +96,7 @@ m_loss_huber <- function(scale, b){
 
 #--- 3.2 S-XGBoost: minimises the M-scale of the residuals (Tukey's bisquare, constant c, breakdown point delta) ---
 #    The scale is re-estimated in every boosting round.
-s_loss_tukey <- function(c, delta){
+s_loss_tukey <- function(c = 1.548, delta = 0.5){
   function(preds, dtrain) {
     labels <- getinfo(dtrain,"label")
     errors <- labels - preds
@@ -126,7 +129,8 @@ s_loss_tukey <- function(c, delta){
 #--- 3.3 tau^2-XGBoost: minimises the squared tau-scale of the residuals ---
 #    rho1 = Tukey's bisquare with constant c.tuk (M-scale, breakdown point delta, kappa.tuk = E[rho1(Z)])
 #    rho  = Tukey's bisquare with constant c.m.tuk (efficiency)
-tau_loss_tukey <- function(c.tuk, c.m.tuk, delta, kappa.tuk){
+tau_loss_tukey <- function(c.tuk = 1.548, c.m.tuk = 4.685, delta = 0.5, kappa.tuk = kappa_tukey(c.tuk)){
+  force(kappa.tuk)   # compute kappa once, not in the first boosting round
   function(preds, dtrain) {
     labels <- getinfo(dtrain,"label")
     errors <- labels - preds
@@ -169,7 +173,7 @@ tau_loss_tukey <- function(c.tuk, c.m.tuk, delta, kappa.tuk){
 
 #--- 3.4 MM-XGBoost, stage 2: Tukey loss with constant c and the scale fixed at the M-scale ---
 #    of the stage-1 (S-XGBoost) residuals. Stage 1 = s_loss_tukey(), see simulate_data().
-mm_loss_tukey <- function(scale, c){
+mm_loss_tukey <- function(scale, c = 4.685){
   function(preds, dtrain) {
     labels <- getinfo(dtrain, "label")
     errors <- labels - preds
